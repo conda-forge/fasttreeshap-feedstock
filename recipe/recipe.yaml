@@ -1,0 +1,63 @@
+schema_version: 1
+
+context:
+  name: fasttreeshap
+  version: "0.1.6"
+
+package:
+  name: ${{ name|lower }}
+  version: ${{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/source/${{ name[0] }}/${{ name }}/fasttreeshap-${{ version }}.tar.gz
+  sha256: 96b31e1451bef54faaa996b3d9090df8b11c7a3d49892765913ba491ed5e4c5c
+
+build:
+  number: 4
+  script: ${{ PYTHON }} -m pip install . -vv
+
+requirements:
+  build:
+    - ${{ compiler('cxx') }}
+    - ${{ stdlib("c") }}
+    - if: osx
+      then: llvm-openmp
+    - if: linux
+      then: libgomp
+  host:
+    - numpy
+    - pip
+    - python
+    - setuptools
+    - wheel
+  run:
+    - cloudpickle
+    - numba
+    - numpy
+    - packaging >20.9
+    - pandas
+    - psutil
+    - python
+    - scikit-learn
+    - scipy
+    - shap
+    # Remove slicer pin here to allow for py>312 support
+    - slicer  # ==0.0.7
+    - tqdm >4.25.0
+
+tests:
+  - python:
+      imports:
+        - fasttreeshap
+      pip_check: false
+
+about:
+  summary: A fast implementation of TreeSHAP algorithm.
+  license: BSD-2-Clause
+  license_file:
+    - LICENSE
+  homepage: http://github.com/linkedin/fasttreeshap
+
+extra:
+  recipe-maintainers:
+    - thewchan
